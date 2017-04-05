@@ -28,11 +28,32 @@ Signed JWT Access and Refresh tokens are included in the response body
 
 The Sample token can be decoded at **https://jwt.io/**. Decoded JWT Access token has three parts: Header, Claims and Signature
 
-#**Classes Usage:**
+#**Classes Usage:** 
+
 **AjaxLoginProcessingFilter**
-First step is to extend ### AbstractAuthenticationProcessingFilter in order to provide custom processing of Ajax authentication requests.
 
-De-serialization and basic validation of the incoming JSON payload is done in the ###AjaxLoginProcessingFilter#attemptAuthentication method. Upon successful validation of the JSON payload authentication logic is delegated to ### AjaxAuthenticationProvider class.
+First step is to extend _AbstractAuthenticationProcessingFilter_ in order to provide custom processing of Ajax authentication requests.
 
-In case of a successful authentication ### AjaxLoginProcessingFilter#successfulAuthentication method is invoked. 
-In case of failure authentication ### AjaxLoginProcessingFilter#unsuccessfulAuthentication method is invoked
+De-serialization and basic validation of the incoming JSON payload is done in the _AjaxLoginProcessingFilter#attemptAuthentication_ method. Upon successful validation of the JSON payload authentication logic is delegated to _AjaxAuthenticationProvider_ class.
+
+In case of a successful authentication _AjaxLoginProcessingFilter#successfulAuthentication_ method is invoked. 
+In case of failure authentication _AjaxLoginProcessingFilter#unsuccessfulAuthentication_ method is invoked
+
+**AjaxAuthenticationProvider**
+
+Responsibility of the _AjaxAuthenticationProvider_ class is to:
+
+1. Verify user credentials against database, LDAP or some other system which holds the user data
+2. If username and password do not match the record in the database authentication exception is thrown
+3. Create UserContext and populate it with user data you need (in our case just username and user privileges)
+4. Upon successful authentication delegate creation of JWT Token to _AjaxAwareAuthenticationSuccessHandler_
+
+**AjaxAwareAuthenticationSuccessHandler** 
+
+Implemented _AuthenticationSuccessHandler_ interface that is called when client has been successfully authenticated.
+
+_AjaxAwareAuthenticationSuccessHandler_ class is our custom implementation of _AuthenticationSuccessHandler_ interface. Responsibility of this class is to add JSON payload containing JWT Access and Refresh tokens into the HTTP response body.
+
+**AjaxAwareAuthenticationFailureHandler**
+
+_AjaxAwareAuthenticationFailureHandler_ is invoked by _AjaxLoginProcessingFilter_ in case of authentication failures. You can design specific error messages based on exception type that have occurred during the authentication process
